@@ -2,7 +2,7 @@
     "name": "flake8",
     "displayName": "Flake8",
     "description": "%extension.description%",
-    "version": "2026.7.0-dev",
+    "version": "2026.9.0-dev",
     "preview": true,
     "serverInfo": {
         "name": "Flake8",
@@ -55,19 +55,27 @@
     "l10n": "./l10n",
     "scripts": {
         "postinstall": "node ./build/postinstall.js",
+        "build-shared": "npm --prefix ./external/vscode-common-python-lsp/typescript run build",
         "vscode:prepublish": "npm run package",
+        "precompile": "npm run build-shared",
         "compile": "webpack",
+        "prewatch": "npm run build-shared",
         "watch": "webpack --watch",
+        "prepackage": "npm run build-shared",
         "package": "webpack --mode production --devtool source-map --config ./webpack.config.js",
+        "precompile-tests": "npm run build-shared",
         "compile-tests": "tsc -p . --outDir out",
+        "prewatch-tests": "npm run build-shared",
         "watch-tests": "tsc -p . -w --outDir out",
-        "pretest": "npm run compile-tests && npm run compile && npm run lint",
+        "pretest": "npm run compile-tests && npm run compile && npm run lint && node --test src/test/*.test.cjs",
         "lint": "eslint src",
         "format-check": "prettier --check 'src/**/*.ts' 'build/**/*.yml' '.github/**/*.yml'",
         "fix-format": "prettier --write src/**/*.ts build/**/*.yml .github/**/*.yml",
         "test": "node ./out/test/ts_tests/runTest.js",
-        "vsce-package": "vsce package -o flake8.vsix --no-dependencies",
-        "vsce-package-pre": "vsce package -o flake8.vsix --pre-release --no-dependencies"
+        "test-runtime": "npm run compile-tests && node --test src/test/runtime.test.cjs",
+        "test-setup": "node --test src/test/setup.test.cjs",
+        "vsce-package": "vsce package -o flake8.vsix",
+        "vsce-package-pre": "vsce package -o flake8.vsix --pre-release"
     },
     "contributes": {
         "languages": [
@@ -226,11 +234,6 @@
             }
         ]
     },
-    "dependencies": {
-        "@vscode/common-python-lsp": "file:external/vscode-common-python-lsp/typescript",
-        "@vscode/python-extension": "^1.0.6",
-        "vscode-languageclient": "^8.1.0"
-    },
     "devDependencies": {
         "@types/chai": "^5.2.3",
         "@types/fs-extra": "^11.0.4",
@@ -241,8 +244,8 @@
         "@types/vscode": "^1.74.0",
         "@typescript-eslint/eslint-plugin": "^8.59.2",
         "@typescript-eslint/parser": "^8.59.2",
-        "@vscode/test-electron": "^2.5.2",
-        "@vscode/vsce": "^3.9.2",
+        "@vscode/test-electron": "^3.1.0",
+        "@vscode/vsce": "^4.1.1",
         "chai": "^6.2.2",
         "eslint": "^10.3.0",
         "fs-extra": "^11.3.4",
@@ -252,7 +255,7 @@
         "sinon": "^22.0.0",
         "ts-loader": "^9.6.2",
         "typescript": "^6.0.3",
-        "webpack": "^5.110.1",
-        "webpack-cli": "^7.0.2"
+        "webpack": "^5.111.1",
+        "webpack-cli": "^7.2.3"
     }
 }
