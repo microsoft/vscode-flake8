@@ -2,7 +2,7 @@
     "name": "flake8",
     "displayName": "Flake8",
     "description": "%extension.description%",
-    "version": "2026.7.0-dev",
+    "version": "2026.9.0-dev",
     "preview": true,
     "serverInfo": {
         "name": "Flake8",
@@ -55,17 +55,25 @@
     "l10n": "./l10n",
     "scripts": {
         "postinstall": "node ./build/postinstall.js",
+        "build-shared": "npm --prefix ./external/vscode-common-python-lsp/typescript run build",
         "vscode:prepublish": "npm run package",
+        "precompile": "npm run build-shared",
         "compile": "webpack",
+        "prewatch": "npm run build-shared",
         "watch": "webpack --watch",
+        "prepackage": "npm run build-shared",
         "package": "webpack --mode production --devtool source-map --config ./webpack.config.js",
+        "precompile-tests": "npm run build-shared",
         "compile-tests": "tsc -p . --outDir out",
+        "prewatch-tests": "npm run build-shared",
         "watch-tests": "tsc -p . -w --outDir out",
-        "pretest": "npm run compile-tests && npm run compile && npm run lint",
+        "pretest": "npm run compile-tests && npm run compile && npm run lint && node --test src/test/*.test.cjs",
         "lint": "eslint src",
         "format-check": "prettier --check 'src/**/*.ts' 'build/**/*.yml' '.github/**/*.yml'",
         "fix-format": "prettier --write src/**/*.ts build/**/*.yml .github/**/*.yml",
         "test": "node ./out/test/ts_tests/runTest.js",
+        "test-runtime": "npm run compile-tests && node --test src/test/runtime.test.cjs",
+        "test-setup": "node --test src/test/setup.test.cjs",
         "vsce-package": "vsce package -o flake8.vsix",
         "vsce-package-pre": "vsce package -o flake8.vsix --pre-release"
     },
@@ -226,9 +234,6 @@
             }
         ]
     },
-    "dependencies": {
-        "@vscode/common-python-lsp": "file:external/vscode-common-python-lsp/typescript"
-    },
     "devDependencies": {
         "@types/chai": "^5.2.3",
         "@types/fs-extra": "^11.0.4",
@@ -240,12 +245,12 @@
         "@typescript-eslint/eslint-plugin": "^8.59.2",
         "@typescript-eslint/parser": "^8.59.2",
         "@vscode/test-electron": "^3.1.0",
-        "@vscode/vsce": "^4.0.0",
+        "@vscode/vsce": "^4.1.1",
         "chai": "^6.2.2",
         "eslint": "^10.3.0",
         "fs-extra": "^11.3.4",
-        "glob": "^13.0.6",
-        "mocha": "^11.7.5",
+        "glob": "^15.0.0",
+        "mocha": "^12.0.3",
         "prettier": "^3.8.1",
         "sinon": "^22.0.0",
         "ts-loader": "^9.6.2",
